@@ -43,5 +43,5 @@ const doctorSchema = new mongoose.Schema({
     timestamps: true
 });
 doctorSchema.index({ name: "text" , specialization: "text" }); // text Search
-const Doctor = mongoose.model.Doctor || mongoose.model('Doctor',doctorSchema);
+const Doctor = mongoose.models.Doctor || mongoose.model('Doctor',doctorSchema);
 export default Doctor;

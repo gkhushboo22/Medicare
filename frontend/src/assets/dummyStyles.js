@@ -1528,3 +1528,56 @@ export const dashboardStyles = {
   saveButton: "text-xs px-3 py-2 rounded-full bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition",
   cancelButton: "text-xs px-3 py-2 rounded-full border border-emerald-200 bg-white text-emerald-800 hover:shadow-sm transition"
 };
+
+
+// Newly added style objects for Payment, Auth Gate, and Admin pages (existing styles untouched)
+export const paymentPageStyles = {
+  pageContainer: "min-h-screen font-serif bg-linear-to-br from-emerald-50 via-white to-teal-50 py-14 px-4 flex items-center justify-center",
+  card: "w-full max-w-lg bg-white/90 backdrop-blur-md border border-emerald-100 rounded-3xl shadow-2xl p-8 text-center",
+  iconWrapSuccess: "w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-5",
+  iconWrapError: "w-16 h-16 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-5",
+  iconWrapPending: "w-16 h-16 mx-auto rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-5",
+  title: "text-2xl sm:text-3xl font-bold text-emerald-900 mb-2",
+  subtitle: "text-sm sm:text-base text-gray-600 mb-6",
+  detailBox: "text-left bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 space-y-2 text-sm text-emerald-900 mb-6",
+  detailRow: "flex justify-between gap-4",
+  actions: "flex flex-col sm:flex-row gap-3 justify-center",
+  primaryBtn: "inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-linear-to-r from-emerald-500 to-green-600 text-white font-semibold shadow-md hover:shadow-lg transition",
+  secondaryBtn: "inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-emerald-200 bg-white text-emerald-700 font-semibold hover:bg-emerald-50 transition",
+};
+
+export const uiHelperStyles = {
+  authGateCard: "max-w-md mx-auto bg-white/90 border border-emerald-200 rounded-3xl shadow-xl p-8 text-center",
+  actionRow: "mt-4 flex flex-wrap justify-center gap-2",
+  cancelBtn: "px-3 py-1.5 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-50",
+  rescheduleBtn: "px-3 py-1.5 rounded-full text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition cursor-pointer disabled:opacity-50",
+  modalOverlay: "fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs",
+  modalCard: "w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-100 p-6",
+  tabGroup: "flex justify-center gap-3 mb-8",
+  tabBtn: (active) =>
+    `px-5 py-2.5 rounded-full text-sm font-semibold border transition cursor-pointer ${
+      active
+        ? "bg-emerald-600 text-white border-emerald-600 shadow-md"
+        : "bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50"
+    }`,
+  certWrapperFallback: "bg-linear-to-br from-emerald-50 via-green-50 to-teal-50",
+};
+
+// Admin portal styles (existing styles untouched)
+export const adminPageStyles = {
+  pageContainer: "min-h-screen font-serif bg-linear-to-br from-emerald-50 via-white to-teal-50 py-10 px-4 sm:px-6",
+  wrapper: "max-w-7xl mx-auto",
+  header: "text-center mb-8",
+  title: "text-3xl sm:text-4xl font-bold text-emerald-900",
+  subtitle: "text-sm sm:text-base text-emerald-700 mt-1",
+  card: "bg-white/90 backdrop-blur-sm border border-emerald-100 rounded-3xl shadow-lg p-6 mb-8",
+  sectionTitle: "text-xl font-bold text-emerald-900 mb-4",
+  formGrid: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+  input: "w-full px-4 py-2.5 rounded-full border border-emerald-200 bg-emerald-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300",
+  textarea: "w-full px-4 py-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300",
+  primaryBtn: "inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-linear-to-r from-emerald-500 to-green-600 text-white text-sm font-semibold shadow-md hover:shadow-lg transition cursor-pointer disabled:opacity-60",
+  dangerBtn: "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition cursor-pointer disabled:opacity-50",
+  listGrid: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5",
+  itemCard: "bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm flex flex-col gap-3",
+  itemImage: "w-16 h-16 rounded-full object-cover border-2 border-emerald-200 shrink-0",
+};

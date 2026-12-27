@@ -1,6 +1,5 @@
 import jwt from 'jsonwebtoken';
 import Doctor from '../models/Doctor.js';
-const JWT_SECRET = process.env.JWT_SECRET;
 export default async function doctorAuth(req,res,next){
     const authHeader = req.headers.authorization;
     // Check token
@@ -12,7 +11,15 @@ export default async function doctorAuth(req,res,next){
     }
     const token = authHeader.split(" ")[1];
     try {
-        const payload = jwtt.verify(token,JWT_SECRET);
+        const secret = process.env.JWT_SECRET;
+        if (!secret) {
+            console.error("JWT_SECRET is not defined");
+            return res.status(500).json({
+                success: false,
+                message: "Server misconfigured"
+            });
+        }
+        const payload = jwt.verify(token, secret);
         if(payload.role && payload.role!=="doctor"){
             return res.status(403).json({
                 success: false,

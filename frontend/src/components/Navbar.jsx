@@ -36,13 +36,22 @@ const Navbar = () => {
   }, [lastScrollY]);
 // Sync the doctor login state
   useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === STORAGE_KEY) {
-        setIsDoctorLoggedIn(Boolean(e.newValue));
+    const sync = () => {
+      try {
+        setIsDoctorLoggedIn(Boolean(localStorage.getItem(STORAGE_KEY)));
+      } catch {
+        setIsDoctorLoggedIn(false);
       }
     };
+    const onStorage = (e) => {
+      if (e.key === STORAGE_KEY) sync();
+    };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener("doctor-auth-change", sync);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("doctor-auth-change", sync);
+    };
   }, []);
 // cloase the toggle menu for mobile when click outside
   useEffect(() => {
@@ -85,7 +94,7 @@ const Navbar = () => {
               </div>
               <div className={navbarStyles.logoTextContainer}>
                 <h1 className={navbarStyles.logoTitle}>MediCare</h1>
-                <p className={navbarStyles.logoSubtitle}> Heathcare Solutions</p>
+                <p className={navbarStyles.logoSubtitle}> Healthcare Solutions</p>
 
 
               </div>
@@ -104,32 +113,44 @@ const Navbar = () => {
               </div>
             </div>
             {/* Right side */}
-            <div className={navbarStyles.rightContainer}></div>
-            <SignedOut>
-              <Link to='/doctor-admin/login' className={navbarStyles.doctorAdminButton}>
-                <User className={navbarStyles.doctorAdminIcon} />
-                <span className={navbarStyles.doctorAdminText}>Doctor Admin</span></Link>
-              {/* patient login button */}
-              <button onClick={() => clerk.openSignIn()}
-                className={navbarStyles.loginButton}>
-                <Key className={navbarStyles.loginIcon} />
-                Login
-              </button>
-            </SignedOut>
-            <SignedIn>
-              <UserButton afterSignOutUrl="/" />
-            </SignedIn>
-            {/* to toggle*/}
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className={navbarStyles.mobileToggle}
-            >
-              {isOpen ? (
-                <X className={navbarStyles.toggleIcon} />
-              ) : (
-                <Menu className={navbarStyles.toggleIcon} />
+            <div className={navbarStyles.rightContainer}>
+              {isDoctorLoggedIn && (
+                <Link to="/doctor-admin/dashboard" className={navbarStyles.doctorAdminButton}>
+                  <User className={navbarStyles.doctorAdminIcon} />
+                  <span className={navbarStyles.doctorAdminText}>Dashboard</span>
+                </Link>
               )}
-            </button>
+              <SignedOut>
+                {!isDoctorLoggedIn && (
+                  <Link to='/doctor-admin/login' className={navbarStyles.doctorAdminButton}>
+                    <User className={navbarStyles.doctorAdminIcon} />
+                    <span className={navbarStyles.doctorAdminText}>Doctor Admin</span></Link>
+                )}
+                {/* patient login button */}
+                <button onClick={() => clerk.openSignIn()}
+                  className={navbarStyles.loginButton}>
+                  <Key className={navbarStyles.loginIcon} />
+                  Login
+                </button>
+              </SignedOut>
+              <SignedIn>
+                <Link to="/admin" className={navbarStyles.doctorAdminButton}>
+                  <span className={navbarStyles.doctorAdminText}>Admin</span>
+                </Link>
+                <UserButton afterSignOutUrl="/" />
+              </SignedIn>
+              {/* to toggle*/}
+              <button
+                onClick={() => setIsOpen(!isOpen)}
+                className={navbarStyles.mobileToggle}
+              >
+                {isOpen ? (
+                  <X className={navbarStyles.toggleIcon} />
+                ) : (
+                  <Menu className={navbarStyles.toggleIcon} />
+                )}
+              </button>
+            </div>
           </div>
           {/* Mobile navigation */}
           {
@@ -154,11 +175,11 @@ const Navbar = () => {
                 }
                 <SignedOut>
                   <Link
-                    to="/doctor-admin/login"
+                    to={isDoctorLoggedIn ? "/doctor-admin/dashboard" : "/doctor-admin/login"}
                     className={navbarStyles.mobileDoctorAdminButton}
                     onClick={() => setIsOpen(false)}
                   >
-                    Doctor Admin
+                    {isDoctorLoggedIn ? "Doctor Dashboard" : "Doctor Admin"}
                   </Link>
                   <div className={navbarStyles.mobileLoginContainer}>
                     <button onClick={() => {
@@ -170,6 +191,15 @@ const Navbar = () => {
 
                   </div>
                 </SignedOut>
+                <SignedIn>
+                  <Link
+                    to="/admin"
+                    className={navbarStyles.mobileDoctorAdminButton}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Admin Panel
+                  </Link>
+                </SignedIn>
 
 
               </div>

@@ -12,7 +12,7 @@ createRoot(document.getElementById('root')).render(
   <ClerkProvider publishableKey={clerkPubKey}>
       <BrowserRouter> 
         <App />
-      </BrowserRouter>,
+      </BrowserRouter>
   </ClerkProvider>
   
 )

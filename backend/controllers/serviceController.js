@@ -66,6 +66,10 @@ export async function createService(req, res) {
                 imagePublicId = up?.public_id || null;
             } catch (err) {
                 console.error("Cloudinary upload error:", err);
+                return res.status(502).json({
+                    success: false,
+                    message: err?.message || "Image upload failed"
+                });
             }
         } // if the file is present it will be uploaded to services folder in the Cloudinary
         const service = new Service({
@@ -126,6 +130,12 @@ export async function getServiceById(req, res) {
             data: service
         });
     } catch (error) {
+        if (error?.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service ID"
+            });
+        }
         console.error("GetServiceById Error: ", error);
         return res.status(500).json({
             success: false,
@@ -170,6 +180,10 @@ export async function updateService(req, res) {
                 }
             } catch (err) {
                 console.error("Cloudinary upload error:", err);
+                return res.status(502).json({
+                    success: false,
+                    message: err?.message || "Image upload failed"
+                });
             }
         }
         const updated = await Service.findByIdAndUpdate(id, updateData, {
@@ -182,6 +196,12 @@ export async function updateService(req, res) {
             message: "Service Updated"
         });
     } catch (error) {
+        if (error?.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service ID"
+            });
+        }
         console.error("update the service Error: ", error);
         return res.status(500).json({
             success: false,
@@ -217,6 +237,12 @@ export async function deleteService(req, res) {
         })
 
     } catch (error) {
+        if (error?.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid service ID"
+            });
+        }
         console.error("Delete Service Error: ", error);
         return res.status(500).json({
             success: false,

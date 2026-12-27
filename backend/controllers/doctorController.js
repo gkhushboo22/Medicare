@@ -1,6 +1,9 @@
 import Doctor from "../models/Doctor.js";
 import { uploadToCloudinary, deleteFromCloudinary } from "../utils/cloudinary.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+const BCRYPT_HASH_RE = /^\$2[aby]\$\d{2}\$/;
 // Helper Functions
 // Converts "hh:mm AM/PM" to total minutes since midnight
 const parseTimeToMinutes = (t = "") => {
@@ -75,14 +78,22 @@ export async function createDoctor(req, res) {
         let imageUrl = body.imageUrl || null;
         let imagePublicId = body.imagePublicId || null;
         if (req.file?.path) {
-            const uploaded = await uploadToCloudinary(req.file.path, "doctors");
-            imageUrl = uploaded?.secure_url || uploaded?.url || imageUrl;
-            imagePublicId = uploaded?.public_id || uploaded?.publicId || imagePublicId;
+            try {
+                const uploaded = await uploadToCloudinary(req.file.path, "doctors");
+                imageUrl = uploaded?.secure_url || uploaded?.url || imageUrl;
+                imagePublicId = uploaded?.public_id || uploaded?.publicId || imagePublicId;
+            } catch (uploadErr) {
+                return res.status(502).json({
+                    success: false,
+                    message: uploadErr?.message || "Image upload failed"
+                });
+            }
         }
         const schedule = parseScheduleInput(body.schedule);
+        const hashedPassword = await bcrypt.hash(String(body.password), 10);
         const doc = new Doctor({
             email: emailLC,
-            password: body.password,
+            password: hashedPassword,
             name: body.name,
             specialization: body.specialization || "",
             imageUrl,
@@ -138,7 +149,7 @@ export const getDoctors = async (req, res) => {
 
     const match = {};
     if (q && typeof q === "string" && q.trim()) {
-      const re = new RegExp(q.trim(), "i");
+      const re = new RegExp(escapeRegex(q.trim()), "i");
       match.$or = [{ name: re }, { specialization: re }, { speciality: re }, { email: re }];
     }
 
@@ -178,13 +189,15 @@ export const getDoctors = async (req, res) => {
           }
         }
       },
-      { $project: { appointments: 0 } },
+      { $project: { appointments: 0, password: 0 } },
       { $sort: { name: 1 } },
       { $skip: skip },
       { $limit: limit }
     ]);
 
-    const normalized = docs.map((d) => ({
+    const normalized = docs.map((d) => {
+      const { password: _password, ...safeRaw } = d;
+      return {
       _id: d._id,
       id: d._id,
       name: d.name || "",
@@ -204,8 +217,9 @@ export const getDoctors = async (req, res) => {
       qualifications: d.qualifications ?? "",
       location: d.location ?? "",
       success: d.success ?? "",
-      raw: d,
-    }));
+      raw: safeRaw,
+      };
+    });
 
     const total = await Doctor.countDocuments(match);
     return res.json({ success: true, data: normalized, doctors: normalized, meta: { page, limit, total } });
@@ -229,6 +243,12 @@ export async function getDoctorById(req,res){
         });
 
     }catch(err){
+        if (err?.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid doctor ID"
+            });
+        }
         console.error("getDoctorById error : ",err);
         return res.status(500).json({
             success : false,
@@ -251,7 +271,15 @@ export async function updateDoctor(req, res) {
     if (!existing) return res.status(404).json({ success: false, message: "Doctor not found" });
 
     if (req.file?.path) {
-      const uploaded = await uploadToCloudinary(req.file.path, "doctors");
+      let uploaded;
+      try {
+        uploaded = await uploadToCloudinary(req.file.path, "doctors");
+      } catch (uploadErr) {
+        return res.status(502).json({
+          success: false,
+          message: uploadErr?.message || "Image upload failed"
+        });
+      }
       if (uploaded) {
         const previousPublicId = existing.imagePublicId;
         existing.imageUrl = uploaded.secure_url || uploaded.url || existing.imageUrl;
@@ -275,7 +303,9 @@ export async function updateDoctor(req, res) {
       existing.email = body.email.toLowerCase();
     }
 
-    if (body.password) existing.password = body.password;
+    if (body.password && String(body.password).trim()) {
+      existing.password = await bcrypt.hash(String(body.password), 10);
+    }
 
     await existing.save();
 
@@ -314,6 +344,12 @@ export async function deleteDoctor(req,res){
 
     }
     catch(err){
+        if (err?.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid doctor ID"
+            });
+        }
         console.error("deleteDoctor error: ", err);
         return res.status(500).json({
             success: false,
@@ -353,6 +389,12 @@ export async function toggleAvailability(req,res){
 
 
     }catch(err){
+        if (err?.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid doctor ID"
+            });
+        }
         console.error("toogleAvailability error: ", err);
         return res.status(500).json({
             success: false,
@@ -372,11 +414,22 @@ export async function doctorLogin(req,res){
         const doc = await Doctor.findOne({email: email.toLowerCase()}).select("+password");
         if(!doc) return res.status(401).json({
             success: false,
-            message :"Invalid Creds"
+            message :"Invalid credentials"
         });
-        if(doc.password!== password) return res.status(401).json({
+        const storedPassword = String(doc.password || "");
+        const incomingPassword = String(password);
+        let passwordValid = false;
+        if (BCRYPT_HASH_RE.test(storedPassword)) {
+            passwordValid = await bcrypt.compare(incomingPassword, storedPassword);
+        } else if (storedPassword === incomingPassword) {
+            passwordValid = true;
+            // Upgrade legacy plain-text password to bcrypt hash on successful login
+            doc.password = await bcrypt.hash(incomingPassword, 10);
+            await doc.save();
+        }
+        if(!passwordValid) return res.status(401).json({
             success: false,
-            message :"Invalid Credentials"
+            message :"Invalid credentials"
         });
         const secret = process.env.JWT_SECRET;
         if(!secret) return res.status(500).json({
